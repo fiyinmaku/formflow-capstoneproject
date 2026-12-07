@@ -9,32 +9,25 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ---
 
 ## Step 1: Setup
-- [time] Created GitHub, Docker Hub, and cloud accounts. (S01)
-- [time] Installed and verified Git, Docker, Docker Compose. (S02)
-- [time] Created repo `formflow-capstoneproject` and cloned it. (S03)
-- [time] Created folder structure. (S04)
+- 12:15 Created GitHub, Docker Hub, and Azure accounts. (S01)
+- 12:35 Installed and verified Git, Docker, Docker Compose. (S02)
+- 12:45 Created repo `formflow-capstoneproject` and cloned it. (S03)
+- 12:49 Created folder structure and pushed first commit. (S04, S05)
+- 13:05 Ran scripts/step1-verify.sh. Azure Free Trial subscription is Enabled.
 
 ### Problems hit and how I fixed them
-- (none yet)
-### Problems hit and how I fixed them (added by verify script)
-- `docker: command not found` on first check. Cause: Docker Desktop not installed. Fix: installed Docker Desktop, restarted, verified in a new terminal. Docker 29.10.1 and Compose v5.8.1 now work.
+- `docker: command not found` on first check. Cause: Docker Desktop was not installed. Fix: installed Docker Desktop, restarted, verified in a new terminal. Docker 29.10.1 and Compose v5.8.1 now work.
 - `git push` rejected (fetch first). Cause: GitHub's auto-created README commit was not in my local repo. Fix: `git pull origin main --no-rebase`, saved the merge message in Vim (`Esc`, `:wq`), then pushed successfully.
-
-WS_TIME=$(date -r docs/DESIGN_WORKSHEET.md '+%H:%M')
-NOW_TIME=$(date '+%H:%M')
-
-cat >> docs/WORKLOG.md << 'EOF'
 
 ---
 
 ## Step 2: Phase 0 Design Worksheet
-- @WS@ Decided tier boundaries: Nginx frontend, Node.js backend, PostgreSQL database, each in its own container. Only port 80 is public. (S06)
-- @WS@ Chose tagging strategy: short Git commit SHA on every image, no bare `latest`.
-- @WS@ Defined how to tell what is live: `IMAGE_TAG` in `.env`, `/api/version` endpoint, `docker ps`, and `deploy-history.log`.
-- @WS@ Wrote the rollback procedure (5 steps, using `rollback.sh`).
-- @WS@ Wrote the secrets plan: DB password in `.env` on the VM only; Docker Hub and SSH credentials in GitHub Actions secrets.
-- @NOW@ Updated `.env.example` with placeholder values only.
-- @NOW@ Committed and pushed `docs/DESIGN_WORKSHEET.md`.
+- 13:30 Decided tier boundaries: Nginx frontend, Node.js backend, PostgreSQL database, each in its own container. Only port 80 is public. (S06)
+- 13:35 Chose tagging strategy: short Git commit SHA on every image, no bare `latest`.
+- 13:40 Defined how to tell what is live: `IMAGE_TAG` in `.env`, `/api/version` endpoint, `docker ps`, and `deploy-history.log`.
+- 13:45 Wrote the rollback procedure (5 steps, using `rollback.sh`).
+- 13:50 Wrote the secrets plan: DB password in `.env` on the VM only; Docker Hub and SSH credentials in GitHub Actions secrets.
+- 14:00 Updated `.env.example` with placeholder values only and pushed `docs/DESIGN_WORKSHEET.md`.
 
 ### Decisions and reasoning
 - I chose the commit SHA for tags instead of latest because latest changes every time something is pushed, but a SHA is fixed. That means I can always say exactly which version is running and roll back to a specific working one, which is what the client asked for.
@@ -44,7 +37,15 @@ cat >> docs/WORKLOG.md << 'EOF'
 - First draft of the worksheet had tables pasted as tab-separated text, so they would not render on GitHub. Fix: rewrote them with `|` pipes and wrapped the diagram in a code block.
 - First draft was too close to the template wording and missed a deviations section and a database rollback caveat. Fix: rewrote the reasoning in my own words and added both.
 - My first answer on why `latest` is not enough was too short. Fix: added the consequence for the client (cannot tell what is live, cannot roll back to a specific version).
-EOF
+- Pasted a shell script into WORKLOG.md instead of running it in the terminal, so the file had raw commands and `@WS@` placeholders. Fix: rewrote the whole log file with `cat >`.
 
-sed -i "s/@WS@/$WS_TIME/g; s/@NOW@/$NOW_TIME/g" docs/WORKLOG.md
-tail -n 25 docs/WORKLOG.md
+---
+
+## Step 3: Build the FormFlow app
+- 13:29 Wrote database/init.sql (submissions table).
+- 13:29 Wrote backend (Express + pg) with /api/version, /api/health, /api/submissions.
+- 13:29 Wrote frontend/index.html (form, recent list, version footer).
+- 13:29 Updated .env.example with the variables the code reads.
+
+### Problems hit and how I fixed them
+- none yet
