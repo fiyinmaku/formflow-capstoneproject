@@ -1,0 +1,52 @@
+# Phase 0: Design Worksheet
+
+**Student:** Fiyin Maku  |  **Date:** 07 December 2026
+
+## 2.1 Tier boundaries
+
+```
+Internet -> [VM:80] Nginx frontend -> backend:3000 -> db:5432
+             (public)                 (internal only)  (internal only)
+```
+
+| Tier | Container | Holds | Why its own container |
+|---|---|---|---|
+| Frontend | formflow-frontend | Static HTML/JS served by Nginx; proxies /api/ to the backend | [your words: e.g. UI changes ship without restarting the API or DB] |
+| Backend | formflow-backend | Node.js/Express API: validation, business logic, DB access, /api/version | [your words: e.g. the only tier holding DB credentials] |
+| Database | formflow-db | PostgreSQL 16 with a named volume | [your words: e.g. stateful, must survive redeploys and rollbacks] |
+
+**Network rule:** only port 80 on the frontend is published. Backend and DB are reachable only on the internal Docker network. [why this matters, in your words]
+
+## 2.2 Versioning and tagging strategy
+
+**Tag format:** short Git commit SHA, e.g. `fiyinmaku/formflow-backend:a1b2c3d`. Release milestones may also get `v1.0.0`. Bare `latest` is never pushed.
+
+**Why not `latest`:** [your answer: it moves, so you can't tell what is running and can't roll back to a specific version]
+
+**How we know what is live:**
+1. `.env` on the VM holds `IMAGE_TAG=<sha>`, and compose uses `${IMAGE_TAG}`.
+2. The pipeline passes the SHA as a build arg (`GIT_SHA`), and `GET /api/version` returns it.
+3. `docker ps --format '{{.Names}} {{.Image}}'` shows the running tags.
+4. Every deploy appends timestamp, tag and actor to `/opt/formflow/deploy-history.log`.
+
+**Rollback procedure:**
+1. SSH to the VM; run `cat /opt/formflow/deploy-history.log` to find the last known-good tag.
+2. Run `/opt/formflow/rollback.sh <good-tag>`.
+3. The script updates `IMAGE_TAG` in `.env`, runs `docker compose pull`, then `docker compose up -d`.
+4. Verify: `curl http://<VM-IP>/api/version` returns the good tag.
+5. The script logs the rollback in `deploy-history.log`.
+
+**Why this fits the brief:** old tags stay in Docker Hub, so rollback takes seconds with no staging environment. **Limitation:** rollback restores code, not data, so database schema changes must stay backward-compatible.
+
+## 2.3 Secrets handling plan
+
+| Secret | Where it lives |
+|---|---|
+| POSTGRES_PASSWORD | `.env` on the VM only, `chmod 600`, created by hand once |
+| DOCKERHUB_USERNAME, DOCKERHUB_TOKEN | GitHub Actions repository secrets (access token, not my password) |
+| VM_HOST, VM_USER, VM_SSH_KEY | GitHub Actions repository secrets; the key is a dedicated deploy key |
+
+None of these are hardcoded in a Dockerfile or committed to the repo. `.env` is in `.gitignore`, and `.env.example` has placeholders only.
+
+## Deviations from this worksheet
+(None yet. Any change during the build gets a one-line note here explaining why.)
