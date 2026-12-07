@@ -60,3 +60,14 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ### Problems hit and how I fixed them
 - none yet
 - (Step 3) Logged the step before creating the files, so `ls` showed empty folders. Fix: created all files with `cat >` blocks, verified with `ls`, then pushed.
+
+---
+
+## Step 5: docker-compose.yml tested locally
+- 13:45 Created .env locally (git-ignored) and docker-compose.yml.
+- 13:45 Ran docker compose up -d. All three services running. (S09)
+- 13:45 Tested /api/version, /api/health, POST and GET /api/submissions. Browser form works and footer shows the version. (S10)
+- 13:45 Confirmed only port 80 is published and backend is not reachable from the host.
+
+### Problems hit and how I fixed them
+- none yet
