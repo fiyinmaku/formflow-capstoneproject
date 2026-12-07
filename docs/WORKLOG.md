@@ -59,3 +59,4 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 
 ### Problems hit and how I fixed them
 - none yet
+- (Step 3) Logged the step before creating the files, so `ls` showed empty folders. Fix: created all files with `cat >` blocks, verified with `ls`, then pushed.
