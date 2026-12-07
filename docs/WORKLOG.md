@@ -37,11 +37,13 @@ cat >> docs/WORKLOG.md << 'EOF'
 - @NOW@ Committed and pushed `docs/DESIGN_WORKSHEET.md`.
 
 ### Decisions and reasoning
-- [In your words: why you chose the commit SHA for tags instead of `latest`.]
-- [In your words: why the backend and database are not exposed publicly.]
+- I chose the commit SHA for tags instead of latest because latest changes every time something is pushed, but a SHA is fixed. That means I can always say exactly which version is running and roll back to a specific working one, which is what the client asked for.
+- The backend and database are not exposed publicly because only Nginx needs to be reachable from the internet. Keeping port 5432 closed means nobody can attack the database directly, and the app still works because the containers talk to each other over the internal Docker network.
 
 ### Problems hit and how I fixed them
-- [Anything that went wrong in this step, or write "none".]
+- First draft of the worksheet had tables pasted as tab-separated text, so they would not render on GitHub. Fix: rewrote them with `|` pipes and wrapped the diagram in a code block.
+- First draft was too close to the template wording and missed a deviations section and a database rollback caveat. Fix: rewrote the reasoning in my own words and added both.
+- My first answer on why `latest` is not enough was too short. Fix: added the consequence for the client (cannot tell what is live, cannot roll back to a specific version).
 EOF
 
 sed -i "s/@WS@/$WS_TIME/g; s/@NOW@/$NOW_TIME/g" docs/WORKLOG.md
