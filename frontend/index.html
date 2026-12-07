@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FormFlow</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
+    input, textarea, button { width: 100%; padding: 10px; margin: 6px 0 14px; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; border: 0; cursor: pointer; }
+    #status { font-weight: bold; }
+    footer { margin-top: 30px; color: #666; font-size: 13px; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>FormFlow</h1>
+  <form id="form">
+    <label>Name</label><input id="name" required>
+    <label>Email</label><input id="email" type="email" required>
+    <label>Message</label><textarea id="message" rows="4" required></textarea>
+    <button type="submit">Submit</button>
+  </form>
+  <p id="status"></p>
+
+  <h3>Recent submissions</h3>
+  <ul id="list"></ul>
+
+  <footer>Backend version: <span id="version">loading...</span></footer>
+
+  <script>
+    async function loadVersion() {
+      try {
+        const r = await fetch('/api/version');
+        const d = await r.json();
+        document.getElementById('version').textContent = d.version;
+      } catch { document.getElementById('version').textContent = 'unavailable'; }
+    }
+
+    async function loadList() {
+      try {
+        const r = await fetch('/api/submissions');
+        const rows = await r.json();
+        const ul = document.getElementById('list');
+        ul.innerHTML = '';
+        rows.forEach(s => {
+          const li = document.createElement('li');
+          li.textContent = s.name + ' (' + s.email + '): ' + s.message;
+          ul.appendChild(li);
+        });
+      } catch { /* ignore */ }
+    }
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        message: document.getElementById('message').value,
+      };
+      const status = document.getElementById('status');
+      const r = await fetch('/api/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      status.textContent = r.ok ? 'Saved!' : 'Error saving';
+      if (r.ok) { e.target.reset(); loadList(); }
+    });
+
+    loadVersion();
+    loadList();
+  </script>
+</body>
+</html>

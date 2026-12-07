@@ -49,3 +49,13 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 
 ### Problems hit and how I fixed them
 - none yet
+
+---
+
+## Step 4: Dockerfiles
+- 13:38 Wrote backend/Dockerfile (node:20-alpine, non-root user, GIT_SHA build arg).
+- 13:38 Wrote frontend/Dockerfile and nginx.conf (Nginx proxies /api/ to backend:3000).
+- 13:38 Built both images locally tagged with SHA cd68d47. Verified GIT_SHA inside the backend image. (S08)
+
+### Problems hit and how I fixed them
+- none yet
