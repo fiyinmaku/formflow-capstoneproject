@@ -1,0 +1,44 @@
+===== Step 1 verification: 2026-12-07 12:59:14 =====
+
+--- Tool versions (Screenshot S02) ---
+git version 2.55.0.windows.5
+Docker version 29.10.1, build c48360f
+Docker Compose version v5.8.1
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
+
+--- Nested repo check ---
+OK: parent folder is not a Git repo.
+
+--- This repo's status ---
+?? docs/logs/
+?? scripts/
+e7dfd51 Merge branch 'main' of https://github.com/fiyinmaku/formflow-capstoneproject
+37dd61e chore: initial project structure and work log
+13dc6a8 Remove project title from README
+a5cb742 Initial commit
+
+--- Azure CLI (optional) ---
+Name                  State
+--------------------  -------
+Azure subscription 1  Enabled
