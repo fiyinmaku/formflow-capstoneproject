@@ -8,6 +8,12 @@ known and a rollback takes seconds.
 
 ## Architecture
 
+```
+Internet -> [VM:80] Nginx frontend -> backend:3000 -> db:5432
+             (public)                 (internal only)  (internal only)
+```
+
+
 | Tier | Container | Role |
 |---|---|---|
 | Frontend | formflow-frontend | Nginx serves the page and proxies /api/ to the backend |

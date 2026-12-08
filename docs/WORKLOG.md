@@ -173,3 +173,13 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 
 ### Problems hit and how I fixed them
 - Original failure screenshot was not saved. Fix: reproduced the failure locally and said so in the report.
+
+---
+
+## Step 12: Final documentation
+- 22:24 Verified a clean clone (compose file valid; .env absent as designed).
+- 22:24 Wrote README.md, docs/ARCHITECTURE.md, docs/SCREENSHOTS.md and the worksheet deviations.
+
+### Problems hit and how I fixed them
+- README diagram was lost because nested code fences broke the heredoc. Fix: restored it with printf and sed.
+- Screenshot filenames with "#" broke image links. Fix: renamed them and regenerated the index.

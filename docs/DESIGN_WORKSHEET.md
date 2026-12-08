@@ -50,3 +50,6 @@ None of these are hardcoded in a Dockerfile or committed to the repo. `.env` is 
 
 ## Deviations from this worksheet
 (None yet. Any change during the build gets a one-line note here explaining why.)
+- The VM is Standard_D2s_v4 in eastus, not a B-series size, because the Free Trial subscription restricted the smaller sizes.
+- The pipeline reuses rollback.sh to deploy, so deploy and rollback share one tested mechanism.
+- Only the DB password lives on the VM; the deploy key and Docker Hub token are GitHub secrets, as planned.

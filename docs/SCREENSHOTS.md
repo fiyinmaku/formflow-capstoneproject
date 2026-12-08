@@ -76,17 +76,17 @@
 
 ![S20-github-secrets.png](screenshots/S20-github-secrets.png)
 
-- S21a-failed-run#2-page.png
-
-![S21a-failed-run#2-page.png](screenshots/S21a-failed-run#2-page.png)
-
 - S21a-pipeline-first-failure.png
 
 ![S21a-pipeline-first-failure.png](screenshots/S21a-pipeline-first-failure.png)
 
-- S21-run#2-page.png
+- S21b-run-list.png
 
-![S21-run#2-page.png](screenshots/S21-run#2-page.png)
+![S21b-run-list.png](screenshots/S21b-run-list.png)
+
+- S21-pipeline-green.png
+
+![S21-pipeline-green.png](screenshots/S21-pipeline-green.png)
 
 - S22-deploy-step-log.png
 
