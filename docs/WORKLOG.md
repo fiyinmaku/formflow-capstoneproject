@@ -154,3 +154,8 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 
 ### Problems hit and how I fixed them
 - none yet
+- Rollback took 19 seconds end to end (real 0m19.187s). No problems hit in this step.
+
+## Demo Q&A (Step 10)
+- Why rollback took seconds with no rebuild: every version was already built and stored in Docker Hub under its SHA tag, so rollback only changed IMAGE_TAG and restarted the containers.
+- Why submissions survived: they live in the db_data volume, separate from the app containers. Rollback only recreated the backend and frontend; the db container stayed Running.

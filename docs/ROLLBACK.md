@@ -12,7 +12,7 @@ A deploy broke something and we need the last known-good version fast.
 
 ## Test performed
 - Before: live version 6032d84 (S25)
-- Rolled back to 9752cee (S26, S27, S28). Time taken: see the real time in S26.
+- Rolled back to 9752cee (S26, S27, S28). Time taken: 19 seconds.
 - Data check: earlier submissions still present because the db_data volume is untouched.
 - Rolled forward to 6032d84.
 
