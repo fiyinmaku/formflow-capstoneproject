@@ -112,3 +112,19 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ### Problems hit and how I fixed them
 - Standard_B2s_v2 and many other sizes returned SkuNotAvailable (Free Trial capacity restrictions). Fix: looped through sizes using the provisioning script until Standard_D2s_v4 succeeded. Evidence in docs/logs/step7-provision.txt.
 - The Azure CLI printed a misleading traceback ("content already consumed") that hid the real SkuNotAvailable error.
+- (Step 8) Pasted `exit`, `ssh` and Docker checks in one batch, so the checks did not run on the VM. Fix: logged in again and ran the commands one block at a time.
+- (Step 8) Ran a `cat >> docs/WORKLOG.md` log command on the VM by mistake ("No such file or directory"). Cause: the repo only exists on my laptop. Fix: run log commands from the laptop prompt.
+
+---
+
+## Step 8: Manual deploy on the VM
+- 13:05 Installed Docker on the VM and verified it. (S16)
+- 13:05 Created /opt/formflow with docker-compose.yml, database/init.sql and a chmod 600 .env (IMAGE_TAG=9752cee). Password typed on the VM, never committed.
+- 13:05 Pulled the 9752cee images and ran docker compose up -d. (S17)
+- 13:05 Verified http://20.169.169.7 on port 80, footer shows 9752cee, ports 3000 and 5432 unreachable from outside. (S18, S19)
+- 13:05 Started /opt/formflow/deploy-history.log.
+
+### Problems hit and how I fixed them
+- SSH timed out once on port 22, then connected on retry. Cause: transient network issue. VM and NSG rules were fine.
+- Pasted exit, ssh and Docker checks in one batch, so they did not run on the VM. Fix: ran them one block at a time.
+- Ran repo commands on the VM and in PowerShell by mistake ("No such file or directory", "&& not valid"). Cause: wrong terminal. Fix: check the prompt first; use Git Bash for repo work.
