@@ -164,3 +164,12 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ## Demo Q&A (Step 10)
 - Why rollback took seconds with no rebuild: every version was already built and stored in Docker Hub under its SHA tag, so rollback only changed IMAGE_TAG and restarted the containers.
 - Why submissions survived: they live in the db_data volume, separate from the app containers. Rollback only recreated the backend and frontend; the db container stayed Running.
+
+---
+
+## Step 11: Incident report
+- 22:15 Chose the Step 5 wrong IMAGE_TAG failure (pull access denied for 88b77a5). Reproduced it to capture S29 and confirmed the fix in S30.
+- 22:15 Wrote docs/INCIDENT_REPORT.docx with symptom, investigation trail, root cause, fix and design reflection.
+
+### Problems hit and how I fixed them
+- Original failure screenshot was not saved. Fix: reproduced the failure locally and said so in the report.
