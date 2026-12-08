@@ -1,0 +1,147 @@
+name: Build, push and deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - "database/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+env:
+  BACKEND_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/formflow-backend
+  FRONTEND_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/formflow-frontend
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.vars.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute image tag (short commit SHA)
+        id: vars
+        run: echo "tag=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          build-args: GIT_SHA=${{ steps.vars.outputs.tag }}
+          tags: ${{ env.BACKEND_IMAGE }}:${{ steps.vars.outputs.tag }}
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: ${{ env.FRONTEND_IMAGE }}:${{ steps.vars.outputs.tag }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.VM_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy on the VM
+        run: |
+          ssh -i ~/.ssh/deploy_key ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} \
+            "/opt/formflow/rollback.sh ${{ needs.build-and-push.outputs.tag }} github-actions"
+
+      - name: Verify live version over port 80
+        run: |
+          sleep 5
+          LIVE=$(curl -fs http://${{ secrets.VM_HOST }}/api/version)
+          echo "Live: $LIVE"
+          echo "$LIVE" | grep -q "${{ needs.build-and-push.outputs.tag }}"
+EOF 
+
+cat > .github/workflows/deploy.yml << 'EOF'
+name: Build, push and deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - "database/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+env:
+  BACKEND_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/formflow-backend
+  FRONTEND_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/formflow-frontend
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.vars.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute image tag (short commit SHA)
+        id: vars
+        run: echo "tag=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          build-args: GIT_SHA=${{ steps.vars.outputs.tag }}
+          tags: ${{ env.BACKEND_IMAGE }}:${{ steps.vars.outputs.tag }}
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: ${{ env.FRONTEND_IMAGE }}:${{ steps.vars.outputs.tag }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.VM_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy on the VM
+        run: |
+          ssh -i ~/.ssh/deploy_key ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} \
+            "/opt/formflow/rollback.sh ${{ needs.build-and-push.outputs.tag }} github-actions"
+
+      - name: Verify live version over port 80
+        run: |
+          sleep 5
+          LIVE=$(curl -fs http://${{ secrets.VM_HOST }}/api/version)
+          echo "Live: $LIVE"
+          echo "$LIVE" | grep -q "${{ needs.build-and-push.outputs.tag }}"
