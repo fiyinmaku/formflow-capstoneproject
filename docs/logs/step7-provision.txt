@@ -1,0 +1,28 @@
+=== Trying Standard_D2s_v3 in eastus ===
+SkuNotAvailable) The requested VM size for resource 'Following SKUs have failed for Capacity Restrictions: Standard_D2s_v3' is currently not available in location 'eastus'
+=== Trying Standard_DS1_v2 in eastus ===
+SkuNotAvailable) The requested VM size for resource 'Following SKUs have failed for Capacity Restrictions: Standard_DS1_v2' is currently not available in location 'eastus'
+=== Trying Standard_D2s_v5 in eastus ===
+SkuNotAvailable) The requested VM size for resource 'Following SKUs have failed for Capacity Restrictions: Standard_D2s_v5' is currently not available in location 'eastus'
+=== Trying Standard_D2as_v5 in eastus ===
+SkuNotAvailable) The requested VM size for resource 'Following SKUs have failed for Capacity Restrictions: Standard_D2as_v5' is currently not available in location 'eastus'
+=== Trying Standard_B2s in eastus ===
+SkuNotAvailable) The requested VM size for resource 'Following SKUs have failed for Capacity Restrictions: Standard_B2s' is currently not available in location 'eastus'
+=== Trying Standard_B1ms in eastus ===
+SkuNotAvailable) The requested VM size for resource 'Following SKUs have failed for Capacity Restrictions: Standard_B1ms' is currently not available in location 'eastus'
+=== Trying Standard_A2_v2 in eastus ===
+SkuNotAvailable) The requested VM size for resource 'Following SKUs have failed for Capacity Restrictions: Standard_A2_v2' is currently not available in location 'eastus'
+=== Trying Standard_D2s_v4 in eastus ===
+Creating resource group rg-formflow in eastus...
+Location    Name
+----------  -----------
+eastus      rg-formflow
+Creating VM vm-formflow (Standard_D2s_v4)...
+WARNING: Consider upgrading security for your workloads using Azure Trusted Launch VMs. To know more about Trusted Launch, please visit https://aka.ms/TrustedLaunch.
+ResourceGroup    PowerState    PublicIpAddress    Fqdns    PrivateIpAddress    MacAddress         Location
+---------------  ------------  -----------------  -------  ------------------  -----------------  ----------
+rg-formflow      VM running    20.169.169.7                10.0.0.4            7C-ED-8D-18-E4-8E  eastus
+Opening port 80 (HTTP)...
+VM public IP: 20.169.169.7
+SSH test: ssh -i ~/.ssh/formflow_deploy azureuser@20.169.169.7
+SUCCESS with Standard_D2s_v4

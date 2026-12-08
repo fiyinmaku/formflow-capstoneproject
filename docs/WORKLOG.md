@@ -94,3 +94,21 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - Why GIT_SHA is an ARG, not a secret: it is just the commit ID, which is not private. Build args are visible in `docker history`, so real secrets like the DB password are only injected at runtime from `.env` on the VM.
 - Why package.json is copied before server.js: Docker caches each layer. If package.json has not changed, it skips the slow `npm install`. Code changes often, so copying it last avoids reinstalling dependencies on every edit.
 - Verified `.env` is not tracked by Git: `git ls-files | grep -x ".env"` returned nothing.
+- (Step 7) `az vm list-skus` showed Standard_B2s_v2 as NotAvailableForSubscription in uksouth (Free Trial restriction), and a multi-region scan was too slow. Fix: switched to eastus and checked all B-series sizes with a single query.
+- (Step 7) `provision-vm.sh` failed with `AuthorizationFailed` creating the resource group. The CLI account had no permission on the subscription. Investigating subscription, tenant and role assignment.
+- (Step 7) Quota check showed Standard Bsv2 Family vCPU limit = 0, so Standard_B2s_v2 cannot be created even though it is not restricted. Fix: pick a VM family with non-zero quota.
+- (Step 7) `az vm create` failed with `SkuNotAvailable` for Standard_B2s_v2 in eastus (Capacity Restrictions). The Azure CLI also printed a long traceback ("content already consumed"), which is a CLI bug that hides the real error. Cause: the Bsv2 family vCPU quota on my Free Trial was 0. Fix: list families with non-zero quota and choose a size from one of them.
+- (Step 7) `provision-vm.sh` failed with `AuthorizationFailed` creating the resource group. Cause: the CLI session was stale or pointed at the wrong subscription. Fix: ran `az login` again and switched to the correct subscription; the resource group then created successfully.
+- (Step 7) `az vm list-usage` returned empty output in the CLI (CLI/quota-service glitch), so I stopped relying on it and tested VM sizes directly with `az vm create`.
+
+---
+
+## Step 7: Provision the Linux VM (completed)
+- 12:41 Created a dedicated deploy SSH key (ed25519), stored outside the repo (~/.ssh/formflow_deploy).
+- 12:41 Ran scripts/provision-vm.sh. Final VM: Ubuntu 22.04, Standard_D2s_v4, eastus, resource group rg-formflow. Public IP 20.169.169.7. (S13)
+- 12:41 Opened port 80 in the network security group. Inbound allowed: 22 and 80 only. (S14)
+- 12:41 Logged in over SSH with the deploy key. (S15)
+
+### Problems hit and how I fixed them
+- Standard_B2s_v2 and many other sizes returned SkuNotAvailable (Free Trial capacity restrictions). Fix: looped through sizes using the provisioning script until Standard_D2s_v4 succeeded. Evidence in docs/logs/step7-provision.txt.
+- The Azure CLI printed a misleading traceback ("content already consumed") that hid the real SkuNotAvailable error.
