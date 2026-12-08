@@ -9,7 +9,7 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ---
 
 ## Step 1: Setup
-- 12:15 Created GitHub, Docker Hub, and Azure accounts. (S01)
+- 12:15 Created GitHub, Docker Hub, and Azure accounts. (S01: GitHub dashboard; Docker Hub and Azure are evidenced in S12 and S13)
 - 12:35 Installed and verified Git, Docker, Docker Compose. (S02)
 - 12:45 Created repo `formflow-capstoneproject` and cloned it. (S03)
 - 12:49 Created folder structure and pushed first commit. (S04, S05)
