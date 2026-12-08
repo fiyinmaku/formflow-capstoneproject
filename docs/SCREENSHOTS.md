@@ -1,5 +1,9 @@
 # Screenshot index
 
+- S01-github.png
+
+![S01-github.png](screenshots/S01-github.png)
+
 - S02-tool-versions.png
 
 ![S02-tool-versions.png](screenshots/S02-tool-versions.png)
