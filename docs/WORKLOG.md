@@ -141,3 +141,16 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ### Problems hit and how I fixed them
 - Run #1 failed with "Invalid workflow file, error on line 73". Cause: the terminal command cat > deploy.yml << 'EOF' and a stray EOF were pasted into the YAML, and the file was incomplete. Fix: overwrote it by running the cat block in Git Bash. Lesson: run cat blocks in the terminal, never paste them into an editor.
 - Pipeline failed at docker/login-action with "Username required". Cause: the secret was named DOCKERHUB_FIYINMAKU instead of DOCKERHUB_USERNAME, and an earlier one was named FIYINMAKU. The username goes in the value, not the name. Fix: created DOCKERHUB_USERNAME=fiyinmaku and re-ran.
+
+## Demo Q&A (Step 9)
+- Why the pipeline computes the tag from the commit: people make typos and forget to bump versions, but the commit ID is automatic and unique. Every image maps to exactly one commit, so I know what code is running and can roll back to any earlier one.
+- Why the deploy key is in GitHub Secrets: anyone who can see the repo can see its whole history, so a committed key is effectively public. Secrets keeps it hidden and gives it only to the pipeline when it runs.
+
+---
+
+## Step 10: Rollback test
+- 13:59 Rolled back 6032d84 to 9752cee with rollback.sh. Verified over port 80. (S25 to S28)
+- 13:59 Confirmed submissions persisted. Rolled forward to 6032d84.
+
+### Problems hit and how I fixed them
+- none yet
