@@ -128,3 +128,16 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - SSH timed out once on port 22, then connected on retry. Cause: transient network issue. VM and NSG rules were fine.
 - Pasted exit, ssh and Docker checks in one batch, so they did not run on the VM. Fix: ran them one block at a time.
 - Ran repo commands on the VM and in PowerShell by mistake ("No such file or directory", "&& not valid"). Cause: wrong terminal. Fix: check the prompt first; use Git Bash for repo work.
+- (Step 9) Pipeline failed at docker/login-action with "Username required". Cause: the secret was named DOCKERHUB_FIYINMAKU instead of DOCKERHUB_USERNAME, so the workflow got an empty value. Fix: deleted it, created DOCKERHUB_USERNAME=fiyinmaku, and re-ran the jobs. Lesson: the secret name must match the workflow exactly; the username goes in the value, not the name.
+
+---
+
+## Step 9: GitHub Actions CI/CD pipeline
+- 13:48 Made the VM public IP static and wrote /opt/formflow/rollback.sh on the VM.
+- 13:48 Created a dedicated Docker Hub token and added 5 GitHub secrets. (S20)
+- 13:48 Wrote .github/workflows/deploy.yml: build, push (SHA tag), SSH deploy, verify over port 80.
+- 13:48 Run #2 (commit 6032d84) passed in 1m 13s. Live version confirmed over port 80. (S21 to S24)
+
+### Problems hit and how I fixed them
+- Run #1 failed with "Invalid workflow file, error on line 73". Cause: the terminal command cat > deploy.yml << 'EOF' and a stray EOF were pasted into the YAML, and the file was incomplete. Fix: overwrote it by running the cat block in Git Bash. Lesson: run cat blocks in the terminal, never paste them into an editor.
+- Pipeline failed at docker/login-action with "Username required". Cause: the secret was named DOCKERHUB_FIYINMAKU instead of DOCKERHUB_USERNAME, and an earlier one was named FIYINMAKU. The username goes in the value, not the name. Fix: created DOCKERHUB_USERNAME=fiyinmaku and re-ran.
