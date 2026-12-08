@@ -93,3 +93,4 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ## Demo Q&A (my own words)
 - Why GIT_SHA is an ARG, not a secret: it is just the commit ID, which is not private. Build args are visible in `docker history`, so real secrets like the DB password are only injected at runtime from `.env` on the VM.
 - Why package.json is copied before server.js: Docker caches each layer. If package.json has not changed, it skips the slow `npm install`. Code changes often, so copying it last avoids reinstalling dependencies on every edit.
+- Verified `.env` is not tracked by Git: `git ls-files | grep -x ".env"` returned nothing.
