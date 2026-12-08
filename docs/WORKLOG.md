@@ -82,3 +82,14 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ### Problems hit and how I fixed them
 - Screenshot S02 was saved as a .docx and all screenshots had the same filename. Fix: re-saved as real PNGs and renamed them to describe their contents.
 - Screenshot filenames contained spaces. Fix: renamed with hyphens.
+
+---
+
+## Day 2: 08 December 2026
+- 10:30 Resumed. Steps 1 to 6 complete. Release tag on Docker Hub is 9752cee. Starting Step 7 (Azure VM).
+
+---
+
+## Demo Q&A (my own words)
+- Why GIT_SHA is an ARG, not a secret: it is just the commit ID, which is not private. Build args are visible in `docker history`, so real secrets like the DB password are only injected at runtime from `.env` on the VM.
+- Why package.json is copied before server.js: Docker caches each layer. If package.json has not changed, it skips the slow `npm install`. Code changes often, so copying it last avoids reinstalling dependencies on every edit.
