@@ -1,6 +1,6 @@
 # Phase 0: Design Worksheet
 
-**Student:** Fiyin Maku  |  **Date:** 07 December 2026
+**Student:** Maku Mofiyinfoluwa  |  **Date:** 07 December 2026
 
 ## 2.1 Tier boundaries
 
@@ -49,7 +49,7 @@ Internet -> [VM:80] Nginx frontend -> backend:3000 -> db:5432
 None of these are hardcoded in a Dockerfile or committed to the repo. `.env` is in `.gitignore`, and `.env.example` has placeholders only.
 
 ## Deviations from this worksheet
-(None yet. Any change during the build gets a one-line note here explaining why.)
 - The VM is Standard_D2s_v4 in eastus, not a B-series size, because the Free Trial subscription restricted the smaller sizes.
 - The pipeline reuses rollback.sh to deploy, so deploy and rollback share one tested mechanism.
 - Only the DB password lives on the VM; the deploy key and Docker Hub token are GitHub secrets, as planned.
+- In Step 5 I set IMAGE_TAG by hand with HEAD~1, which caused the incident in docs/INCIDENT_REPORT.docx. The pipeline now computes the tag from the commit being built, which is what the worksheet intended.
