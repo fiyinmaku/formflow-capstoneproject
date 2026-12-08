@@ -48,7 +48,7 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - 13:29 Updated .env.example with the variables the code reads.
 
 ### Problems hit and how I fixed them
-- none yet
+- None in this step.
 
 ---
 
@@ -58,7 +58,7 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - 13:38 Built both images locally tagged with SHA cd68d47. Verified GIT_SHA inside the backend image. (S08)
 
 ### Problems hit and how I fixed them
-- none yet
+- None in this step.
 - (Step 3) Logged the step before creating the files, so `ls` showed empty folders. Fix: created all files with `cat >` blocks, verified with `ls`, then pushed.
 
 ---
@@ -70,7 +70,7 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - 13:45 Confirmed only port 80 is published and backend is not reachable from the host.
 
 ### Problems hit and how I fixed them
-- none yet
+- None in this step.
 - (Step 5) First `docker compose up` failed with `pull access denied for formflow-backend:88b77a5`. Cause: I built `.env` using `git rev-parse --short HEAD~1` after pushing a new commit, so IMAGE_TAG pointed at a tag that did not exist. I also logged the step as successful before running the tests. Fix: set IMAGE_TAG=cd68d47 explicitly, re-ran compose, and all tests passed (S09, S10). Lesson: never derive the tag from a moving reference like HEAD~1, and verify before logging.
 
 ---
@@ -153,7 +153,7 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - 13:59 Confirmed submissions persisted. Rolled forward to 6032d84.
 
 ### Problems hit and how I fixed them
-- none yet
+- None in this step.
 - Rollback took 19 seconds end to end (real 0m19.187s). No problems hit in this step.
 
 ## Demo Q&A (Step 10)

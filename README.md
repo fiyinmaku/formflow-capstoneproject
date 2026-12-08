@@ -1,5 +1,7 @@
 # FormFlow: Dockerized 3-Tier App with CI/CD
 
+**Full documentation:** [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md)
+
 A small form-submission app (Nginx frontend, Node.js API, PostgreSQL) deployed to an Azure Linux VM
 with a GitHub Actions pipeline. Every image is tagged with the Git commit SHA, so the live version is always
 known and a rollback takes seconds.

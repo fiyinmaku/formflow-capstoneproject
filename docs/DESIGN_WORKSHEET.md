@@ -11,17 +11,17 @@ Internet -> [VM:80] Nginx frontend -> backend:3000 -> db:5432
 
 | Tier | Container | Holds | Why its own container |
 |---|---|---|---|
-| Frontend | formflow-frontend | Static HTML/JS served by Nginx; proxies /api/ to the backend | [your words: e.g. UI changes ship without restarting the API or DB] |
-| Backend | formflow-backend | Node.js/Express API: validation, business logic, DB access, /api/version | [your words: e.g. the only tier holding DB credentials] |
-| Database | formflow-db | PostgreSQL 16 with a named volume | [your words: e.g. stateful, must survive redeploys and rollbacks] |
+| Frontend | formflow-frontend | Static HTML/JS served by Nginx; proxies /api/ to the backend | I can redeploy the UI without restarting the API or touching the database. |
+| Backend | formflow-backend | Node.js/Express API: validation, business logic, DB access, /api/version | It is the only tier that holds the DB credentials, and it can be updated or rolled back on its own. |
+| Database | formflow-db | PostgreSQL 16 with a named volume | It holds the data, so it must outlive app deploys and rollbacks, and it is never exposed publicly. |
 
-**Network rule:** only port 80 on the frontend is published. Backend and DB are reachable only on the internal Docker network. [why this matters, in your words]
+**Network rule:** only port 80 on the frontend is published. Backend and DB are reachable only on the internal Docker network. Fewer open ports means fewer ways in, and the database cannot be attacked directly.
 
 ## 2.2 Versioning and tagging strategy
 
 **Tag format:** short Git commit SHA, e.g. `fiyinmaku/formflow-backend:a1b2c3d`. Release milestones may also get `v1.0.0`. Bare `latest` is never pushed.
 
-**Why not `latest`:** [your answer: it moves, so you can't tell what is running and can't roll back to a specific version]
+**Why not `latest`:** latest changes every time something is pushed, so I cannot tell what version is running or roll back to a specific working one. A commit SHA is fixed and traceable.
 
 **How we know what is live:**
 1. `.env` on the VM holds `IMAGE_TAG=<sha>`, and compose uses `${IMAGE_TAG}`.
