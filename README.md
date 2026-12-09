@@ -75,3 +75,9 @@ the live version over port 80.
 - [Rollback procedure](docs/ROLLBACK.md)
 - [Incident report](docs/INCIDENT_REPORT.md)
 - Screenshots: `docs/screenshots/`
+
+## Live demo script
+
+`./scripts/demo.sh all` walks through status, ports, a pipeline deploy, a rollback and a roll-forward.
+Single commands: `status`, `ports`, `pipeline`, `rollback [TAG]`, `data`, `forward [TAG]`, `history`.
+It needs the deploy key at `~/.ssh/formflow_deploy` (never in the repo).

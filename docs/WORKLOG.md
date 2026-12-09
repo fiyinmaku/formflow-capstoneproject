@@ -183,3 +183,8 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ### Problems hit and how I fixed them
 - README diagram was lost because nested code fences broke the heredoc. Fix: restored it with printf and sed.
 - Screenshot filenames with "#" broke image links. Fix: renamed them and regenerated the index.
+
+---
+
+## Demo script
+- 08:41 Added scripts/demo.sh (status, ports, pipeline, rollback, forward, history). Tested from a fresh clone.
