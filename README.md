@@ -81,3 +81,5 @@ the live version over port 80.
 `./scripts/demo.sh all` walks through status, ports, a pipeline deploy, a rollback and a roll-forward.
 Single commands: `status`, `ports`, `pipeline`, `rollback [TAG]`, `data`, `forward [TAG]`, `history`.
 It needs the deploy key at `~/.ssh/formflow_deploy` (never in the repo).
+
+The documentation is available as [Markdown](docs/DOCUMENTATION.md) and [Word](docs/DOCUMENTATION.docx). The Word file is generated from the Markdown with `pandoc`.
