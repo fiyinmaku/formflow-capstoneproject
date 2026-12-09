@@ -182,3 +182,4 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 (Times on this day are approximate.)
 - 09:10 Reviewed the log and fixed misplaced, duplicate and out-of-order entries.
 - 09:15 Wrote docs/DOCUMENTATION.md (full documentation with embedded screenshots) on 08 December evening; built the presentation slides (13 slides).
+- Made provision-vm.sh idempotent: it skips creation when the VM already exists and reuses the resource group, so re-running it no longer errors. Default size set to Standard_D2s_v4.
