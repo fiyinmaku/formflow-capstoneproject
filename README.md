@@ -83,3 +83,5 @@ Single commands: `status`, `ports`, `pipeline`, `rollback [TAG]`, `data`, `forwa
 It needs the deploy key at `~/.ssh/formflow_deploy` (never in the repo).
 
 The documentation is available as [Markdown](docs/DOCUMENTATION.md) and [Word](docs/DOCUMENTATION.docx). The Word file is generated from the Markdown with `pandoc`.
+
+The documentation is available as [Markdown](docs/DOCUMENTATION.md) and [Word](docs/DOCUMENTATION.docx). The Word file is generated from the Markdown with `pandoc`.
