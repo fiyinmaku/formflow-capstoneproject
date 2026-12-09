@@ -22,12 +22,14 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ---
 
 ## Step 2: Phase 0 Design Worksheet
-- 13:30 Decided tier boundaries: Nginx frontend, Node.js backend, PostgreSQL database, each in its own container. Only port 80 is public. (S06)
-- 13:35 Chose tagging strategy: short Git commit SHA on every image, no bare `latest`.
-- 13:40 Defined how to tell what is live: `IMAGE_TAG` in `.env`, `/api/version` endpoint, `docker ps`, and `deploy-history.log`.
-- 13:45 Wrote the rollback procedure (5 steps, using `rollback.sh`).
-- 13:50 Wrote the secrets plan: DB password in `.env` on the VM only; Docker Hub and SSH credentials in GitHub Actions secrets.
-- 14:00 Updated `.env.example` with placeholder values only and pushed `docs/DESIGN_WORKSHEET.md`.
+- 13:10 Decided tier boundaries: Nginx frontend, Node.js backend, PostgreSQL database, each in its own container. Only port 80 is public. (S06)
+- 13:13 Chose tagging strategy: short Git commit SHA on every image, no bare `latest`.
+- 13:16 Defined how to tell what is live: `IMAGE_TAG` in `.env`, `/api/version` endpoint, `docker ps`, and `deploy-history.log`.
+- 13:19 Wrote the rollback procedure (5 steps, using `rollback.sh`).
+- 13:22 Wrote the secrets plan: DB password in `.env` on the VM only; Docker Hub and SSH credentials in GitHub Actions secrets.
+- 13:25 Updated `.env.example` with placeholder values only and pushed `docs/DESIGN_WORKSHEET.md`.
+
+(Times in this step are approximate.)
 
 ### Decisions and reasoning
 - I chose the commit SHA for tags instead of latest because latest changes every time something is pushed, but a SHA is fixed. That means I can always say exactly which version is running and roll back to a specific working one, which is what the client asked for.
@@ -48,7 +50,7 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - 13:29 Updated .env.example with the variables the code reads.
 
 ### Problems hit and how I fixed them
-- I logged this step before creating the files, so ls showed empty folders. Fix: created the files and verified with ls.
+- I logged this step before creating the files, so `ls` showed empty folders. Fix: created all files with `cat >` blocks, verified with `ls`, then pushed.
 
 ---
 
@@ -59,19 +61,22 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 
 ### Problems hit and how I fixed them
 - None in this step.
-- (Step 3) Logged the step before creating the files, so `ls` showed empty folders. Fix: created all files with `cat >` blocks, verified with `ls`, then pushed.
+
+### Demo Q&A (my own words)
+- Why GIT_SHA is an ARG, not a secret: it is just the commit ID, which is not private. Build args are visible in `docker history`, so real secrets like the DB password are only injected at runtime from `.env` on the VM.
+- Why package.json is copied before server.js: Docker caches each layer. If package.json has not changed, it skips the slow `npm install`. Code changes often, so copying it last avoids reinstalling dependencies on every edit.
 
 ---
 
 ## Step 5: docker-compose.yml tested locally
 - 13:45 Created .env locally (git-ignored) and docker-compose.yml.
-- 13:45 Ran docker compose up -d. All three services running. (S09)
-- 13:45 Tested /api/version, /api/health, POST and GET /api/submissions. Browser form works and footer shows the version. (S10)
-- 13:45 Confirmed only port 80 is published and backend is not reachable from the host.
+- 13:50 First `docker compose up -d` failed (see problems). Fixed the tag, re-ran, and all three services ran. (S09)
+- 13:55 Tested /api/version, /api/health, POST and GET /api/submissions. Browser form works and footer shows the version. (S10)
+- 13:55 Confirmed only port 80 is published and backend is not reachable from the host.
+- 13:58 Verified `.env` is not tracked by Git: `git ls-files | grep -x ".env"` returned nothing.
 
 ### Problems hit and how I fixed them
-- Step 5 failed first time on a wrong IMAGE_TAG (pull access denied for 88b77a5). See docs/INCIDENT_REPORT.docx.
-- (Step 5) First `docker compose up` failed with `pull access denied for formflow-backend:88b77a5`. Cause: I built `.env` using `git rev-parse --short HEAD~1` after pushing a new commit, so IMAGE_TAG pointed at a tag that did not exist. I also logged the step as successful before running the tests. Fix: set IMAGE_TAG=cd68d47 explicitly, re-ran compose, and all tests passed (S09, S10). Lesson: never derive the tag from a moving reference like HEAD~1, and verify before logging.
+- First `docker compose up` failed with `pull access denied for formflow-backend:88b77a5`. Cause: I built `.env` using `git rev-parse --short HEAD~1` after pushing a new commit, so IMAGE_TAG pointed at a tag that did not exist. I also logged the step as successful before running the tests. Fix: set IMAGE_TAG=cd68d47 explicitly, re-ran compose, and all tests passed (S09, S10). Lesson: never derive the tag from a moving reference like HEAD~1, and verify before logging. Full analysis in docs/INCIDENT_REPORT.docx.
 
 ---
 
@@ -90,30 +95,19 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 
 ---
 
-## Demo Q&A (my own words)
-- Why GIT_SHA is an ARG, not a secret: it is just the commit ID, which is not private. Build args are visible in `docker history`, so real secrets like the DB password are only injected at runtime from `.env` on the VM.
-- Why package.json is copied before server.js: Docker caches each layer. If package.json has not changed, it skips the slow `npm install`. Code changes often, so copying it last avoids reinstalling dependencies on every edit.
-- Verified `.env` is not tracked by Git: `git ls-files | grep -x ".env"` returned nothing.
-- (Step 7) `az vm list-skus` showed Standard_B2s_v2 as NotAvailableForSubscription in uksouth (Free Trial restriction), and a multi-region scan was too slow. Fix: switched to eastus and checked all B-series sizes with a single query.
-- (Step 7) `provision-vm.sh` failed with `AuthorizationFailed` creating the resource group. The CLI account had no permission on the subscription. Investigating subscription, tenant and role assignment.
-- (Step 7) Quota check showed Standard Bsv2 Family vCPU limit = 0, so Standard_B2s_v2 cannot be created even though it is not restricted. Fix: pick a VM family with non-zero quota.
-- (Step 7) `az vm create` failed with `SkuNotAvailable` for Standard_B2s_v2 in eastus (Capacity Restrictions). The Azure CLI also printed a long traceback ("content already consumed"), which is a CLI bug that hides the real error. Cause: the Bsv2 family vCPU quota on my Free Trial was 0. Fix: list families with non-zero quota and choose a size from one of them.
-- (Step 7) `provision-vm.sh` failed with `AuthorizationFailed` creating the resource group. Cause: the CLI session was stale or pointed at the wrong subscription. Fix: ran `az login` again and switched to the correct subscription; the resource group then created successfully.
-- (Step 7) `az vm list-usage` returned empty output in the CLI (CLI/quota-service glitch), so I stopped relying on it and tested VM sizes directly with `az vm create`.
-
----
-
-## Step 7: Provision the Linux VM (completed)
+## Step 7: Provision the Linux VM
 - 12:41 Created a dedicated deploy SSH key (ed25519), stored outside the repo (~/.ssh/formflow_deploy).
 - 12:41 Ran scripts/provision-vm.sh. Final VM: Ubuntu 22.04, Standard_D2s_v4, eastus, resource group rg-formflow. Public IP 20.169.169.7. (S13)
 - 12:41 Opened port 80 in the network security group. Inbound allowed: 22 and 80 only. (S14)
 - 12:41 Logged in over SSH with the deploy key. (S15)
 
 ### Problems hit and how I fixed them
-- Standard_B2s_v2 and many other sizes returned SkuNotAvailable (Free Trial capacity restrictions). Fix: looped through sizes using the provisioning script until Standard_D2s_v4 succeeded. Evidence in docs/logs/step7-provision.txt.
-- The Azure CLI printed a misleading traceback ("content already consumed") that hid the real SkuNotAvailable error.
-- (Step 8) Pasted `exit`, `ssh` and Docker checks in one batch, so the checks did not run on the VM. Fix: logged in again and ran the commands one block at a time.
-- (Step 8) Ran a `cat >> docs/WORKLOG.md` log command on the VM by mistake ("No such file or directory"). Cause: the repo only exists on my laptop. Fix: run log commands from the laptop prompt.
+- `./scripts/provision-vm.sh: No such file or directory`. Cause: I had not created the script file yet. Fix: created it with a `cat >` block, then ran it.
+- `syntax error near unexpected token newline` when I typed `<VM_IP>` literally. Cause: `<` is a shell redirect and `<VM_IP>` is a placeholder. Fix: use the real public IP with no angle brackets.
+- `az vm list-skus` showed Standard_B2s_v2 as NotAvailableForSubscription in uksouth (Free Trial restriction), and a multi-region scan was too slow. Fix: switched to eastus and checked all B-series sizes with a single query.
+- The provisioning script failed with `AuthorizationFailed` creating the resource group. Cause: the CLI session was stale or pointed at the wrong subscription. Fix: ran `az login` again and switched to the correct subscription; the resource group then created successfully.
+- Quota check showed the Standard Bsv2 family vCPU limit = 0, and `az vm create` failed with `SkuNotAvailable` for Standard_B2s_v2 in eastus (capacity restriction). The Azure CLI also printed a long misleading traceback ("content already consumed") that hid the real error.
+- `az vm list-usage` returned empty output (CLI or quota-service glitch), so I stopped relying on it and tested VM sizes directly. Fix: looped through sizes using the provisioning script until Standard_D2s_v4 succeeded. Evidence in docs/logs/step7-provision.txt.
 
 ---
 
@@ -127,8 +121,7 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 ### Problems hit and how I fixed them
 - SSH timed out once on port 22, then connected on retry. Cause: transient network issue. VM and NSG rules were fine.
 - Pasted exit, ssh and Docker checks in one batch, so they did not run on the VM. Fix: ran them one block at a time.
-- Ran repo commands on the VM and in PowerShell by mistake ("No such file or directory", "&& not valid"). Cause: wrong terminal. Fix: check the prompt first; use Git Bash for repo work.
-- (Step 9) Pipeline failed at docker/login-action with "Username required". Cause: the secret was named DOCKERHUB_FIYINMAKU instead of DOCKERHUB_USERNAME, so the workflow got an empty value. Fix: deleted it, created DOCKERHUB_USERNAME=fiyinmaku, and re-ran the jobs. Lesson: the secret name must match the workflow exactly; the username goes in the value, not the name.
+- Ran repo commands on the VM and in PowerShell by mistake ("No such file or directory", "&& not valid"), including a log command on the VM. Cause: wrong terminal; the repo exists only on my laptop. Fix: check the prompt first; use Git Bash for repo work.
 
 ---
 
@@ -140,28 +133,22 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 
 ### Problems hit and how I fixed them
 - Run #1 failed with "Invalid workflow file, error on line 73". Cause: the terminal command cat > deploy.yml << 'EOF' and a stray EOF were pasted into the YAML, and the file was incomplete. Fix: overwrote it by running the cat block in Git Bash. Lesson: run cat blocks in the terminal, never paste them into an editor.
-- Pipeline failed at docker/login-action with "Username required". Cause: the secret was named DOCKERHUB_FIYINMAKU instead of DOCKERHUB_USERNAME, and an earlier one was named FIYINMAKU. The username goes in the value, not the name. Fix: created DOCKERHUB_USERNAME=fiyinmaku and re-ran.
+- Pipeline failed at docker/login-action with "Username required". Cause: the secret was named DOCKERHUB_FIYINMAKU instead of DOCKERHUB_USERNAME (and an earlier one was named FIYINMAKU), so the workflow got an empty value. Fix: created DOCKERHUB_USERNAME=fiyinmaku and re-ran. Lesson: the secret name must match the workflow exactly; the username goes in the value, not the name.
 
-## Demo Q&A (Step 9)
+### Demo Q&A (my own words)
 - Why the pipeline computes the tag from the commit: people make typos and forget to bump versions, but the commit ID is automatic and unique. Every image maps to exactly one commit, so I know what code is running and can roll back to any earlier one.
 - Why the deploy key is in GitHub Secrets: anyone who can see the repo can see its whole history, so a committed key is effectively public. Secrets keeps it hidden and gives it only to the pipeline when it runs.
 
 ---
 
 ## Step 10: Rollback test
-- 13:59 Rolled back 6032d84 to 9752cee with rollback.sh. Verified over port 80. (S25 to S28)
+- 13:59 Rolled back 6032d84 to 9752cee with rollback.sh in 19 seconds (real 0m19.187s). Verified over port 80. (S25 to S28)
 - 13:59 Confirmed submissions persisted. Rolled forward to 6032d84.
 
 ### Problems hit and how I fixed them
 - None in this step.
-- Rollback took 19 seconds end to end (real 0m19.187s). No problems hit in this step.
 
-## Demo Q&A (Step 10)
-- Why rollback took seconds with no rebuild: every version was already built and stored in Docker Hub under its SHA tag, so rollback only changed IMAGE_TAG and restarted the containers.
-- Why submissions survived: they live in the db_data volume, separate from the app containers. Rollback only recreated the backend and frontend; the db container stayed Running.
-- Rollback took 19 seconds end to end (real 0m19.187s). No problems hit in this step.
-
-## Demo Q&A (Step 10)
+### Demo Q&A (my own words)
 - Why rollback took seconds with no rebuild: every version was already built and stored in Docker Hub under its SHA tag, so rollback only changed IMAGE_TAG and restarted the containers.
 - Why submissions survived: they live in the db_data volume, separate from the app containers. Rollback only recreated the backend and frontend; the db container stayed Running.
 
@@ -186,5 +173,10 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 
 ---
 
-## Demo script
+## Day 3: 09 December 2026
 - 08:41 Added scripts/demo.sh (status, ports, pipeline, rollback, forward, history). Tested from a fresh clone.
+- 08:45 Tested `demo.sh rollback` and `forward` on the live VM: 18.6 s and 18.5 s, data still present.
+- 08:50 Tested `demo.sh pipeline`: pushed commit bee52f2, live in about a minute.
+- 09:00 Generated docs/DOCUMENTATION.docx from DOCUMENTATION.md with pandoc, so both formats are in Git.
+
+(Times on this day are approximate.)
