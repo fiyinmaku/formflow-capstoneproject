@@ -180,3 +180,5 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - 09:00 Generated docs/DOCUMENTATION.docx from DOCUMENTATION.md with pandoc, so both formats are in Git.
 
 (Times on this day are approximate.)
+- 09:10 Reviewed the log and fixed misplaced, duplicate and out-of-order entries.
+- 09:15 Wrote docs/DOCUMENTATION.md (full documentation with embedded screenshots) on 08 December evening; built the presentation slides (13 slides).
