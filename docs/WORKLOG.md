@@ -48,7 +48,7 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - 13:29 Updated .env.example with the variables the code reads.
 
 ### Problems hit and how I fixed them
-- None in this step.
+- I logged this step before creating the files, so ls showed empty folders. Fix: created the files and verified with ls.
 
 ---
 
@@ -70,7 +70,7 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - 13:45 Confirmed only port 80 is published and backend is not reachable from the host.
 
 ### Problems hit and how I fixed them
-- None in this step.
+- Step 5 failed first time on a wrong IMAGE_TAG (pull access denied for 88b77a5). See docs/INCIDENT_REPORT.docx.
 - (Step 5) First `docker compose up` failed with `pull access denied for formflow-backend:88b77a5`. Cause: I built `.env` using `git rev-parse --short HEAD~1` after pushing a new commit, so IMAGE_TAG pointed at a tag that did not exist. I also logged the step as successful before running the tests. Fix: set IMAGE_TAG=cd68d47 explicitly, re-ran compose, and all tests passed (S09, S10). Lesson: never derive the tag from a moving reference like HEAD~1, and verify before logging.
 
 ---
