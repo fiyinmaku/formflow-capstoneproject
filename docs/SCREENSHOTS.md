@@ -28,6 +28,10 @@
 
 ![S07-app-files.png](screenshots/S07-app-files.png)
 
+- S08a-build-start.png
+
+![S08a-build-start.png](screenshots/S08a-build-start.png)
+
 - S08-docker-build.png
 
 ![S08-docker-build.png](screenshots/S08-docker-build.png)
