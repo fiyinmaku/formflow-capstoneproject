@@ -2,7 +2,7 @@
 
 **Student:** Maku Mofiyinfoluwa\
 **Project:** Dockerized 3-Tier App with Full CI/CD (individual)\
-**Date:** 9 December 2026\
+**Date:** 9 December 2026 (updated 11 December 2026)\
 **Live app:** http://20.169.169.7 (port 80 only)\
 **Repository:** https://github.com/fiyinmaku/formflow-capstoneproject
 
@@ -190,6 +190,8 @@ Procedure (see [ROLLBACK.md](https://github.com/fiyinmaku/formflow-capstoneproje
 - Time taken: **19 seconds** (`real 0m19.187s`), with no rebuild.
 - Only the backend and frontend containers were recreated. The database container kept running, and the earlier submission was still present afterwards.
 
+**Interactive picker test (11 December):** rolled back `bee52f2` to `0190c66` in 19 seconds using the menu, rolled forward, then chose `n` to build a new version. The pipeline built and deployed `be5741c` in 1 minute 11 seconds.
+
 ![Before: live version 6032d84 and deploy history](screenshots/S25-output-beforeproof.png)
 
 ![Rollback command: OK line and elapsed time](screenshots/S26-rollback-ok-realtime.png)
@@ -212,9 +214,7 @@ Procedure (see [ROLLBACK.md](https://github.com/fiyinmaku/formflow-capstoneproje
 
 **Audit trail and final state.** `deploy-history.log` records every deploy, rollback and roll-forward in order. `docker compose ps` confirms three containers running with only port 80 published.
 
-![deploy-history.log showing deploy, rollback and roll-forward entries](screenshots/S35-history-log.png)
-
-![Latest entries in deploy-history.log: rollbacks, roll-forwards and the new build be5741c deployed by github-actions](screenshots/S35b-history-log-latest.png)
+![deploy-history.log: rollbacks, roll-forwards and the new build be5741c deployed by github-actions](screenshots/S35-history-log.png)
 
 ![docker compose ps: three containers, only port 80 published](screenshots/S36-compose-ps-final.png)
 
@@ -294,5 +294,5 @@ The source files are in the repository folders listed in section 8. The live dem
 | Azure VM, ports and SSH | S13-S17 |
 | Running app on the public IP | S18, S19 |
 | CI/CD pipeline and secrets | S20-S23 |
-| Rollback and roll-forward | S25-S28, S31-S36 (including S31b and S35b) |
+| Rollback and roll-forward | S25-S28, S31-S36 (including S31b) |
 | Incident (bad tag) | S29, S30 |
