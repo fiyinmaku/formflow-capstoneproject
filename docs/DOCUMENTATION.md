@@ -200,6 +200,8 @@ Procedure (see [ROLLBACK.md](https://github.com/fiyinmaku/formflow-capstoneproje
 
 ![Interactive rollback menu in demo.sh](screenshots/S31-rollback-menu.png)
 
+![Rollback result: OK line, live version 0190c66 and elapsed time (19 s)](screenshots/S31b-rollback-result.png)
+
 ![Interactive roll-forward menu with the new-version option](screenshots/S32-forward-menu.png)
 
 **Roll-forward by building a new version.** Choosing `n` in the roll-forward menu commits a change under `frontend/` and pushes it. The pipeline builds a new commit-tagged image and deploys it.
@@ -211,6 +213,8 @@ Procedure (see [ROLLBACK.md](https://github.com/fiyinmaku/formflow-capstoneproje
 **Audit trail and final state.** `deploy-history.log` records every deploy, rollback and roll-forward in order. `docker compose ps` confirms three containers running with only port 80 published.
 
 ![deploy-history.log showing deploy, rollback and roll-forward entries](screenshots/S35-history-log.png)
+
+![Latest entries in deploy-history.log: rollbacks, roll-forwards and the new build be5741c deployed by github-actions](screenshots/S35b-history-log-latest.png)
 
 ![docker compose ps: three containers, only port 80 published](screenshots/S36-compose-ps-final.png)
 
@@ -290,5 +294,5 @@ The source files are in the repository folders listed in section 8. The live dem
 | Azure VM, ports and SSH | S13-S17 |
 | Running app on the public IP | S18, S19 |
 | CI/CD pipeline and secrets | S20-S23 |
-| Rollback and roll-forward | S25-S28, S31-S36 |
+| Rollback and roll-forward | S25-S28, S31-S36 (including S31b and S35b) |
 | Incident (bad tag) | S29, S30 |
