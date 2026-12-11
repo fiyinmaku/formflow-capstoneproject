@@ -136,3 +136,30 @@
 
 ![S30-step5-fixed.png](screenshots/S30-step5-fixed.png)
 
+- S31-rollback-menu.png
+
+![S31-rollback-menu.png](screenshots/S31-rollback-menu.png)
+
+- S31b-rollback-result.png
+
+![S31b-rollback-result.png](screenshots/S31b-rollback-result.png)
+
+- S32-forward-menu.png
+
+![S32-forward-menu.png](screenshots/S32-forward-menu.png)
+
+- S33-new-version-pipeline.png
+
+![S33-new-version-pipeline.png](screenshots/S33-new-version-pipeline.png)
+
+- S34-new-version-live.png
+
+![S34-new-version-live.png](screenshots/S34-new-version-live.png)
+
+- S35-history-log.png
+
+![S35-history-log.png](screenshots/S35-history-log.png)
+
+- S36-compose-ps-final.png
+
+![S36-compose-ps-final.png](screenshots/S36-compose-ps-final.png)
