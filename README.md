@@ -29,7 +29,7 @@ Only port 80 on the frontend is published. The backend and database are reachabl
 - Images are tagged with the short commit SHA, e.g. `fiyinmaku/formflow-backend:6032d84`. `latest` is never pushed.
 - Check what is live: `curl http://20.169.169.7/api/version`
 - Deploy history: `/opt/formflow/deploy-history.log` on the VM.
-- Roll back: `/opt/formflow/rollback.sh <good-tag> manual-rollback` (copy in `scripts/rollback.sh`). Tested once: 6032d84 to 9752cee in 19 seconds. See `docs/ROLLBACK.md`.
+- Roll back: `/opt/formflow/rollback.sh <good-tag> manual-rollback` (copy in `scripts/rollback.sh`). Tested once: 6032d84 to 9752cee in 19 seconds. See `docs/ROLLBACK.md`. Roll forward the same way with a newer tag, or use `scripts/demo.sh rollback|forward` to choose from a menu.
 
 ## Secrets
 
@@ -80,8 +80,7 @@ the live version over port 80.
 
 `./scripts/demo.sh all` walks through status, ports, a pipeline deploy, a rollback and a roll-forward.
 Single commands: `status`, `ports`, `pipeline`, `rollback [TAG]`, `data`, `forward [TAG]`, `history`.
+`rollback` and `forward` show a menu of versions when no TAG is given (Enter picks the default). In the `forward` menu, `n` builds a new version through the pipeline if the older ones are faulty.
 It needs the deploy key at `~/.ssh/formflow_deploy` (never in the repo).
-
-The documentation is available as [Markdown](docs/DOCUMENTATION.md) and [Word](docs/DOCUMENTATION.docx). The Word file is generated from the Markdown with `pandoc`.
 
 The documentation is available as [Markdown](docs/DOCUMENTATION.md) and [Word](docs/DOCUMENTATION.docx). The Word file is generated from the Markdown with `pandoc`.

@@ -178,8 +178,9 @@ Each entry: time, what I did, command(s) run, result, screenshot ID.
 - 08:45 Tested `demo.sh rollback` and `forward` on the live VM: 18.6 s and 18.5 s, data still present.
 - 08:50 Tested `demo.sh pipeline`: pushed commit bee52f2, live in about a minute.
 - 09:00 Generated docs/DOCUMENTATION.docx from DOCUMENTATION.md with pandoc, so both formats are in Git.
+- 18:10 Added an interactive version picker to `demo.sh rollback` and `demo.sh forward`.
+- 18:10 Added option `n` to the roll-forward menu to build a new version when older ones are faulty.
+- 18:30 Captured S31-S36 (menus, new-version pipeline run, new version live, deploy-history.log, docker compose ps) because the VM may not be available for the live demo.
+- 18:30 Updated DOCUMENTATION.md, ROLLBACK.md and README.md and regenerated DOCUMENTATION.docx.
 
 (Times on this day are approximate.)
-- 09:10 Reviewed the log and fixed misplaced, duplicate and out-of-order entries.
-- 09:15 Wrote docs/DOCUMENTATION.md (full documentation with embedded screenshots) on 08 December evening; built the presentation slides (13 slides).
-- Made provision-vm.sh idempotent: it skips creation when the VM already exists and reuses the resource group, so re-running it no longer errors. Default size set to Standard_D2s_v4.
